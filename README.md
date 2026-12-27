@@ -1,5 +1,7 @@
 # Hash sets
 
+<img src="assets/logo.png" alt="hashset icon" width="96">
+
 Scripts to create hash sets for Linux and Windows for use in DFIR investigations with [Autopsy][aut] and similar tools.
 
 ## Installation

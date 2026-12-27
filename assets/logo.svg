@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>hashset</title>
+  <rect width="512" height="512" fill="#3d3d3d"/>
+  <circle cx="256" cy="256" r="176" fill="none" stroke="#f5b83d" stroke-width="28"/>
+  <path d="M224 160 L200 352 M312 160 L288 352 M164 220 H356 M156 292 H348" fill="none" stroke="#ffffff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
