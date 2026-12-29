@@ -2,7 +2,7 @@
 
 function usage() {
     echo "$0"
-    exit
+    exit 1
 }
 
 CURRENT_NAME="VanillaWindowsReference"
@@ -13,11 +13,11 @@ if [[ "$#" -ne "0" ]]; then
     usage
 fi
 
-if ! which hfind > /dev/null ; then
+if ! command -v hfind > /dev/null; then
     echo "sleuthkit is not installed. Install with:"
     echo "Linux: sudo apt install -y sleuthkit"
     echo "macOS with brew: brew install sleuthkit"
-    exit
+    exit 1
 fi
 
 RESULT="${OUTPUT}/${CURRENT_NAME}-md5"
