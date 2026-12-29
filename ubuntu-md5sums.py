@@ -60,17 +60,11 @@ class Mirror:
         self.proxy = None
         proxy = urllib.request.getproxies().get(self.scheme)
         if proxy and not urllib.request.proxy_bypass(self.host):
-            self.proxy = urllib.parse.urlsplit(
-                proxy if "://" in proxy else f"http://{proxy}"
-            )
+            self.proxy = urllib.parse.urlsplit(proxy if "://" in proxy else f"http://{proxy}")
         self.local = threading.local()
 
     def _connect(self):
-        cls = (
-            http.client.HTTPSConnection
-            if self.scheme == "https"
-            else http.client.HTTPConnection
-        )
+        cls = http.client.HTTPSConnection if self.scheme == "https" else http.client.HTTPConnection
         if not self.proxy:
             return cls(self.host, self.port, timeout=TIMEOUT)
         connection = cls(self.proxy.hostname, self.proxy.port, timeout=TIMEOUT)
@@ -123,9 +117,7 @@ class Mirror:
 def decompress(name, data):
     """Decompress control.tar, control.tar.gz, control.tar.xz or control.tar.zst."""
     if name.endswith(".zst"):
-        return subprocess.run(
-            ["zstd", "-dcq"], input=data, capture_output=True, check=True
-        ).stdout
+        return subprocess.run(["zstd", "-dcq"], input=data, capture_output=True, check=True).stdout
     if name.endswith(".xz"):
         return lzma.decompress(data)
     if name.endswith(".gz"):
