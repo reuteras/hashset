@@ -108,6 +108,8 @@ The tests run all scripts against small local servers with made-up data, so noth
 
     python3 -m unittest discover -v -s tests
 
+`tests/test_deb_md5sums.py` also unit tests the package parsing in `deb-md5sums.py` (ar members, padding, GNU names and the gz, xz, zst and uncompressed control archives).
+
 ## Alternatives
 
 A interesting alternative is [hashr][has] by Google even though it is more complex to setup.
