@@ -39,7 +39,7 @@ fi
 
 if [[ ! -d "${CURRENT_NAME}" ]]; then
     echo "[+] Clone VanillaWindowsReference repository"
-    git clone https://github.com/AndrewRathbun/VanillaWindowsReference > /dev/null 2>&1
+    git clone --depth 1 https://github.com/AndrewRathbun/VanillaWindowsReference > /dev/null 2>&1
 fi
 
 [[ ! -d "${OUTPUT}" ]] && mkdir -p "${OUTPUT}"
