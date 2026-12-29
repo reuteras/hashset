@@ -47,6 +47,8 @@ Set `MIRROR` to use a mirror closer to you. It replaces the mirror in the first 
 
     MIRROR=http://se.archive.ubuntu.com/ubuntu ./generate-linux-hash-set.sh ubuntu 2404
 
+The time for the first run depends mostly on the mirror. The one for Kali can take an hour or more, since the default mirror is a cache and is slow for packages that few others have downloaded. Try a mirror from the [Kali mirror list][kml] if it is too slow.
+
 Things to be aware of:
 
 - Package signatures and checksums are not verified, since that requires the complete packages. Use a mirror and network you trust.
@@ -107,5 +109,6 @@ A interesting alternative is [hashr][has] by Google even though it is more compl
   [aut]: https://github.com/sleuthkit/autopsy
   [has]: https://github.com/google/hashr
   [hbr]: https://brew.sh
+  [kml]: https://http.kali.org/README?mirrorlist
   [nsr]: https://www.nist.gov/itl/ssd/software-quality-group/national-software-reference-library-nsrl
   [vwr]: https://github.com/AndrewRathbun/VanillaWindowsReference
