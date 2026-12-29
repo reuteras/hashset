@@ -4,3 +4,4 @@ mirror
 output
 state
 nsrl
+__pycache__/
