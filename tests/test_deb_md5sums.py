@@ -282,9 +282,7 @@ class TestConfigAndIndex(MirrorTestCase):
         text = b"Package: a\nFilename: pool/main/a/a_1_amd64.deb\n\nPackage: b\nFilename: ./pool/main/b/b_1_amd64.deb\n"
         self.serve("dists/s/main/binary-amd64/Packages.gz", gzip.compress(text))
         index = "dists/s/main/binary-amd64/Packages"
-        self.assertEqual(
-            dm.read_index(self.mirror, index), ["pool/main/a/a_1_amd64.deb", "pool/main/b/b_1_amd64.deb"]
-        )
+        self.assertEqual(dm.read_index(self.mirror, index), ["pool/main/a/a_1_amd64.deb", "pool/main/b/b_1_amd64.deb"])
         self.serve("dists/s/main/binary-amd64/Packages.xz", lzma.compress(b"Filename: pool/x.deb\n"))
         self.assertEqual(dm.read_index(self.mirror, index), ["pool/x.deb"])
 
@@ -318,9 +316,7 @@ class TestMain(MirrorTestCase):
         self.tmp = Path(tmp.name)
         self.state = self.tmp / "state"
         self.config = self.tmp / "x.conf"
-        self.config.write_text(
-            f"[debian]\nmirror = {self.url}\nsuites = s\ncomponents = main\narchitectures = amd64\n"
-        )
+        self.config.write_text(f"[debian]\nmirror = {self.url}\nsuites = s\ncomponents = main\narchitectures = amd64\n")
         md5_a = hashlib.md5(b"a").hexdigest().encode()
         md5_b = hashlib.md5(b"b").hexdigest().encode()
         self.serve("pool/a.deb", deb(md5_a + b"  usr/bin/a\n"))
