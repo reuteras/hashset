@@ -1,18 +1,18 @@
 #!/bin/bash
 
+CONF="$(dirname "$0")/conf"
+
 function usage() {
     echo "$0 <dist> <dist version>"
-    echo "Possible versions for dist:"
-    echo "ubuntu"
     echo ""
-    echo "Possible <dist version> values for ubuntu:"
-    echo "1804"
-    echo "2004"
-    echo "2204"
-    echo "2404"
+    echo "Possible values, from the files in ${CONF}:"
+    for file in "${CONF}"/*_*.conf; do
+        name="$(basename "${file}" .conf)"
+        echo "${name%%_*} ${name#*_}"
+    done
     echo ""
-    echo "Set UBUNTU_MIRROR to use another mirror, for example:"
-    echo "UBUNTU_MIRROR=http://se.archive.ubuntu.com/ubuntu $0 ubuntu 2404"
+    echo "Set MIRROR to use another mirror, for example:"
+    echo "MIRROR=http://se.archive.ubuntu.com/ubuntu $0 ubuntu 2404"
     exit 1
 }
 
@@ -20,16 +20,12 @@ if [[ "$#" -ne "2" ]]; then
     usage
 fi
 
-case "${1}_${2}" in
-    ubuntu_1804) CODENAME="bionic" ;;
-    ubuntu_2004) CODENAME="focal" ;;
-    ubuntu_2204) CODENAME="jammy" ;;
-    ubuntu_2404) CODENAME="noble" ;;
-    *)
-        echo "No configuration available for ${1} ${2}"
-        usage
-        ;;
-esac
+CURRENT_NAME="${1}_${2}"
+
+if [[ ! -f "${CONF}/${CURRENT_NAME}.conf" ]]; then
+    echo "No configuration available for ${1} ${2}"
+    usage
+fi
 
 for tool in hfind python3 zstd; do
     if ! command -v "${tool}" > /dev/null; then
@@ -40,8 +36,6 @@ for tool in hfind python3 zstd; do
     fi
 done
 
-CURRENT_NAME="${1}_${2}"
-UBUNTU_MIRROR="${UBUNTU_MIRROR:-http://archive.ubuntu.com/ubuntu}"
 STATE="$(pwd)/state/${CURRENT_NAME}"
 OUTPUT="$(pwd)/output"
 RESULT="${OUTPUT}/${CURRENT_NAME}-md5"
@@ -61,7 +55,7 @@ elif [[ ! -e "${STATE}/done" ]]; then
     mv "${RESULT}" "${RESULT}.old" || exit 1
 fi
 
-"$(dirname "$0")/ubuntu-md5sums.py" --mirror "${UBUNTU_MIRROR}" "${CODENAME}" "${STATE}"
+"$(dirname "$0")/deb-md5sums.py" --mirror "${MIRROR:-}" "${CONF}/${CURRENT_NAME}.conf" "${STATE}"
 STATUS="$?"
 # 3 means that some packages failed. Use the rest and return the error at the end.
 [[ "${STATUS}" -ne "0" && "${STATUS}" -ne "3" ]] && exit "${STATUS}"
