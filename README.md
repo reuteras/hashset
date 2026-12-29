@@ -102,6 +102,12 @@ You need free space for both the download and the database, and some more for th
 
 NSRL is a list of *known* files, not of good files. It also includes for example hacking tools, so a match doesn't mean that a file is harmless.
 
+## Tests
+
+The tests run all scripts against small local servers with made-up data, so nothing is downloaded from the real mirrors. They need the dependencies above and *p7zip-full*, and only run on Debian based distributions:
+
+    python3 -m unittest discover -v -s tests
+
 ## Alternatives
 
 A interesting alternative is [hashr][has] by Google even though it is more complex to setup.
