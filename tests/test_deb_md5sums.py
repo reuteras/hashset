@@ -89,6 +89,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if status:
             self.send_response(status)
             self.send_header("Content-Length", "0")
+            if self.server.close:
+                self.send_header("Connection", "close")
             self.end_headers()
             return
         data = self.server.files[self.path]
@@ -114,6 +116,7 @@ class MirrorTestCase(unittest.TestCase):
         self.addCleanup(env.stop)
         self.httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self.httpd.files, self.httpd.status, self.httpd.log, self.httpd.ranges = {}, {}, [], True
+        self.httpd.close = False  # True: send errors with "Connection: close"
         thread = threading.Thread(target=self.httpd.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True)
         thread.start()
         self.addCleanup(self.httpd.server_close)
@@ -209,6 +212,30 @@ class TestMirror(MirrorTestCase):
         with self.assertRaisesRegex(dm.FetchError, "HTTP status 404"):
             self.mirror.get("missing")
         self.assertEqual(len(self.httpd.log), 1)
+
+    def test_an_error_response_is_closed(self):
+        # With "Connection: close" the response, not the connection, owns the socket.
+        self.httpd.close = True
+        responses = []
+        getresponse = dm.http.client.HTTPConnection.getresponse
+
+        def record(connection):
+            responses.append(getresponse(connection))
+            return responses[-1]
+
+        with (
+            mock.patch.object(dm.http.client.HTTPConnection, "getresponse", record),
+            self.assertRaisesRegex(dm.FetchError, "HTTP status 404"),
+        ):
+            self.mirror.get("missing")
+        self.assertEqual([r.isclosed() for r in responses], [True])
+
+    def test_the_connection_is_reused(self):
+        self.serve("f", b"0123456789")
+        with mock.patch.object(self.mirror, "_connect", wraps=self.mirror._connect) as connect:
+            self.mirror.get("f", 0, 4)
+            self.mirror.get("f")
+        self.assertEqual(connect.call_count, 1)
 
     def test_redirects_are_reported(self):
         self.httpd.status["/debian/moved"] = 301
