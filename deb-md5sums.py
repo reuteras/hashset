@@ -103,18 +103,20 @@ class Mirror:
                 if not getattr(self.local, "connection", None):
                     self.local.connection = self._connect()
                 self.local.connection.request("GET", path, headers=headers)
-                response = self.local.connection.getresponse()
-                if response.status == expected:
-                    return response.read()
-                # Drop the connection instead of reading an unwanted body
-                self._close()
-                if response.status == 200:
-                    raise FetchError("the mirror does not support range requests")
-                error = f"HTTP status {response.status}"
-                if 300 <= response.status < 400:
-                    error += f", use a mirror without redirects ({response.getheader('Location')})"
-                if response.status < 500 and response.status != 429:
-                    break
+                # With "Connection: close" the response owns the socket, so
+                # closing the connection is not enough
+                with self.local.connection.getresponse() as response:
+                    if response.status == expected:
+                        return response.read()
+                    # Drop the connection instead of reading an unwanted body
+                    self._close()
+                    if response.status == 200:
+                        raise FetchError("the mirror does not support range requests")
+                    error = f"HTTP status {response.status}"
+                    if 300 <= response.status < 400:
+                        error += f", use a mirror without redirects ({response.getheader('Location')})"
+                    if response.status < 500 and response.status != 429:
+                        break
             except (OSError, http.client.HTTPException) as exc:
                 self._close()
                 error = repr(exc)
